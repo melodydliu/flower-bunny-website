@@ -13,7 +13,8 @@ export function Footer() {
           <div>
             <h3 className="font-serif text-2xl text-parchment mb-4">Flower Bunny</h3>
             <p className="font-sans font-light text-[13px] leading-relaxed text-parchment-muted max-w-xs">
-              Floral design studio for creative events &amp; brands.
+              At Flower Bunny, we create bold, playful, and unexpected designs &amp; floral
+              experiences that blend imagination with luxury craftsmanship.
             </p>
           </div>
 
@@ -81,25 +82,19 @@ export function Footer() {
 
         {/* Bottom bar */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-8 border-t border-gold/10">
-          {/* Ornament */}
-          <div className="flex items-center gap-3">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <path d="M8 1L9.5 6.5L15 8L9.5 9.5L8 15L6.5 9.5L1 8L6.5 6.5L8 1Z" stroke="#C9A96E" strokeWidth="0.75" fill="rgba(201,169,110,0.1)" />
-            </svg>
-            <span className="font-sans text-[11px] tracking-[0.2em] uppercase text-parchment-muted">
-              Flower Bunny
-            </span>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <path d="M8 1L9.5 6.5L15 8L9.5 9.5L8 15L6.5 9.5L1 8L6.5 6.5L8 1Z" stroke="#C9A96E" strokeWidth="0.75" fill="rgba(201,169,110,0.1)" />
-            </svg>
-          </div>
-
           <p className="font-sans text-[11px] text-parchment-muted/40">
             © {year} Flower Bunny. All rights reserved.
           </p>
 
           <p className="font-sans text-[11px] text-parchment-muted/40">
-            Servicing Hawaii, Southern California &amp; Worldwide
+            <a
+              href="https://pivotstudio.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-bloom transition-opacity duration-300 hover:opacity-70"
+            >
+              design by pivotstudio.app
+            </a>
           </p>
         </div>
       </div>
