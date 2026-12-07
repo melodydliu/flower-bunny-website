@@ -1,69 +1,105 @@
 "use client";
 
-import { Reveal } from "@/components/ui/reveal";
-import { Divider } from "@/components/ui/divider";
-
-const INSTAGRAM = "https://www.instagram.com/the_flower_bunny";
-const EMAIL = "melody@theflowerbunny.com";
-
-const links = [
-  { label: "Services", href: "#services" },
-  { label: "Projects", href: "#work" },
-  { label: "About", href: "#about" },
-  { label: "Contact", href: "#contact" },
-];
+import { motion } from "framer-motion";
 
 export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-canvas px-gutter pb-10 text-ink">
-      <div className="mx-auto max-w-screen-xl">
-        <Divider className="mb-16 md:mb-20" />
+    <footer className="py-16 section-padding border-t border-gold/10">
+      <div className="max-w-6xl mx-auto">
+        <div className="grid md:grid-cols-3 gap-12 mb-16">
+          {/* Studio */}
+          <div>
+            <h3 className="font-serif text-2xl text-parchment mb-4">Flower Bunny</h3>
+            <p className="font-sans font-light text-[13px] leading-relaxed text-parchment-muted max-w-xs">
+              Floral design studio for creative events &amp; brands.
+            </p>
+          </div>
 
-        {/* Copy is verbatim from theflowerbunny.com. */}
-        <Reveal className="text-center">
-          <h2 className="font-serif text-display">
-            Follow me on <em>Instagram</em>
-          </h2>
-          <a
-            href={INSTAGRAM}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group relative mt-6 inline-block py-1 font-sans text-cta uppercase text-bloom"
-          >
-            @the_flower_bunny
-            <span
-              aria-hidden
-              className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-bloom transition-transform duration-500 ease-out-soft group-hover:scale-x-100 group-focus-visible:scale-x-100"
-            />
-          </a>
-        </Reveal>
+          {/* Navigation */}
+          <div>
+            <p className="font-sans text-[10px] tracking-[0.3em] uppercase text-gold/60 mb-5">
+              Navigate
+            </p>
+            <ul className="space-y-3">
+              {[
+                { label: "Services", id: "services" },
+                { label: "Projects", id: "work" },
+                { label: "About", id: "about" },
+                { label: "Contact", id: "contact" },
+              ].map(({ label: link, id }) => (
+                <li key={link}>
+                  <button
+                    onClick={() => {
+                      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    className="font-sans text-[13px] text-parchment-dim hover:text-gold transition-colors duration-300"
+                  >
+                    {link}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-        {/* Closing row */}
-        <div className="mt-24 flex flex-col items-center gap-6 border-t border-ink/10 pt-8 text-center md:mt-32 md:flex-row md:justify-between md:text-left">
-          <a
-            href="#"
-            onClick={(e) => {
-              e.preventDefault();
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }}
-            className="font-serif text-logo lowercase transition-colors duration-300 hover:text-bloom"
-          >
-            flower bunny
-          </a>
+          {/* Connect */}
+          <div>
+            <p className="font-sans text-[10px] tracking-[0.3em] uppercase text-gold/60 mb-5">
+              Connect
+            </p>
+            <ul className="space-y-3">
+              <li>
+                <a
+                  href="mailto:melody@theflowerbunny.com"
+                  className="font-sans text-[13px] text-parchment-dim hover:text-gold transition-colors duration-300"
+                >
+                  melody@theflowerbunny.com
+                </a>
+              </li>
+              <li>
+                <a
+                  href="tel:+19494270468"
+                  className="font-sans text-[13px] text-parchment-dim hover:text-gold transition-colors duration-300"
+                >
+                  (949) 427-0468
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://www.instagram.com/the_flower_bunny"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-sans text-[13px] text-parchment-dim hover:text-gold transition-colors duration-300"
+                >
+                  Instagram
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
 
-          <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-8 gap-y-3">
-            {links.map((l) => (
-              <a key={l.href} href={l.href} className="font-sans text-cta uppercase text-ink-soft transition-colors hover:text-ink">
-                {l.label}
-              </a>
-            ))}
-          </nav>
+        {/* Bottom bar */}
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-8 border-t border-gold/10">
+          {/* Ornament */}
+          <div className="flex items-center gap-3">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M8 1L9.5 6.5L15 8L9.5 9.5L8 15L6.5 9.5L1 8L6.5 6.5L8 1Z" stroke="#C9A96E" strokeWidth="0.75" fill="rgba(201,169,110,0.1)" />
+            </svg>
+            <span className="font-sans text-[11px] tracking-[0.2em] uppercase text-parchment-muted">
+              Flower Bunny
+            </span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M8 1L9.5 6.5L15 8L9.5 9.5L8 15L6.5 9.5L1 8L6.5 6.5L8 1Z" stroke="#C9A96E" strokeWidth="0.75" fill="rgba(201,169,110,0.1)" />
+            </svg>
+          </div>
 
-          <p className="font-sans text-caption text-ink-soft">
-            <a href={`mailto:${EMAIL}`} className="transition-colors hover:text-ink">{EMAIL}</a>
-            <span aria-hidden className="mx-2">·</span>© {year} Flower Bunny
+          <p className="font-sans text-[11px] text-parchment-muted/40">
+            © {year} Flower Bunny. All rights reserved.
+          </p>
+
+          <p className="font-sans text-[11px] text-parchment-muted/40">
+            Servicing Hawaii, Southern California &amp; Worldwide
           </p>
         </div>
       </div>
