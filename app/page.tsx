@@ -2,10 +2,9 @@ import { Navigation } from "@/components/navigation";
 import { Hero } from "@/components/sections/hero";
 import { Marquee } from "@/components/marquee";
 import { Intro } from "@/components/sections/intro";
-import { Carousel } from "@/components/sections/carousel";
+import { Gallery } from "@/components/sections/gallery";
 import { Services } from "@/components/sections/services";
-import { Process } from "@/components/sections/process";
-import { Work } from "@/components/sections/work";
+import { Projects } from "@/components/sections/projects";
 import { Testimonials } from "@/components/sections/testimonials";
 import { About } from "@/components/sections/about";
 import { Contact } from "@/components/sections/contact";
@@ -18,10 +17,9 @@ export default function Home() {
       <Hero />
       <Intro />
       <Marquee />
-      <Carousel />
+      <Gallery />
       <Services />
-      <Process />
-      <Work />
+      <Projects />
       <Testimonials />
       <About />
       <Contact />

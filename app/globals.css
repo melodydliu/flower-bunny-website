@@ -3,6 +3,62 @@
 @tailwind utilities;
 
 @layer base {
+  /* ── Brand type scale ──────────────────────────────────────────────
+     Each token: size, line-height (--lh), letter-spacing (--ls), weight (--fw).
+     Used as Tailwind classes: text-display, text-title, text-body, ...
+     Edit values here; they hot-reload without restarting the dev server. */
+  :root {
+    --text-wordmark: clamp(3.5rem, 16vw, 24rem);
+    --text-wordmark--lh: 0.9;
+    --text-wordmark--ls: -0.02em;
+    --text-wordmark--fw: 400;
+
+    --text-logo: 1.375rem;
+    --text-logo--lh: 1;
+    --text-logo--ls: 0;
+    --text-logo--fw: 400;
+
+    --text-eyebrow: 0.6875rem;
+    --text-eyebrow--lh: 1.4;
+    --text-eyebrow--ls: 0.28em;
+    --text-eyebrow--fw: 500;
+
+    --text-display: clamp(2.5rem, 8vw, 5.5rem);
+    --text-display--lh: 1;
+    --text-display--ls: -0.02em;
+    --text-display--fw: 400;
+
+    --text-title: clamp(1.5rem, 4.5vw, 1.875rem);
+    --text-title--lh: 1.15;
+    --text-title--ls: -0.01em;
+    --text-title--fw: 500;
+
+    --text-quote: clamp(1.375rem, 4vw, 2rem);
+    --text-quote--lh: 1.35;
+    --text-quote--ls: -0.005em;
+    --text-quote--fw: 400;
+
+    --text-body-lg: 1.0625rem;
+    --text-body-lg--lh: 1.8;
+    --text-body-lg--ls: 0;
+    --text-body-lg--fw: 400;
+
+    --text-body: 0.9375rem;
+    --text-body--lh: 1.7;
+    --text-body--ls: 0;
+    --text-body--fw: 400;
+
+    --text-caption: 0.75rem;
+    --text-caption--lh: 1.5;
+    --text-caption--ls: 0.04em;
+    --text-caption--fw: 400;
+
+    --text-cta: 0.6875rem;
+    --text-cta--lh: 1;
+    --text-cta--ls: 0.22em;
+    --text-cta--fw: 400;
+  }
+
   :root {
     --background: 222 17% 8%;
     --foreground: 40 18% 94%;
@@ -41,13 +97,13 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: var(--font-jost), system-ui, sans-serif;
+    font-family: var(--font-sans), system-ui, sans-serif;
     overflow-x: hidden;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-cormorant), Georgia, serif;
-    font-weight: 300;
+    font-family: var(--font-serif), Georgia, serif;
+    font-weight: 400;
   }
 
   ::selection {
@@ -73,6 +129,11 @@
 }
 
 @layer utilities {
+  /* Logo marquee: slow, continuous. Track holds two identical rows. */
+  .animate-marquee {
+    animation: marquee-scroll 40s linear infinite;
+  }
+
   .ornament-line {
     display: flex;
     align-items: center;
@@ -99,5 +160,42 @@
 
   .section-padding {
     @apply px-6 md:px-12 lg:px-20 xl:px-28;
+  }
+}
+
+/* Botanical frame line art (components/ui/botanical-frame.tsx):
+   hidden until in view, then each line draws in after its own delay. */
+@layer components {
+  .botanical-path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  [data-drawn="true"] .botanical-path {
+    animation: botanical-draw 1.2s ease-out forwards;
+    animation-delay: var(--delay);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .botanical-path,
+    [data-drawn="true"] .botanical-path {
+      animation: none;
+      stroke-dasharray: none;
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+@keyframes botanical-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Anchor jumps land below the fixed nav (h-16 on phones, h-20 from md). */
+html {
+  scroll-padding-top: 4rem;
+}
+@media (min-width: 768px) {
+  html {
+    scroll-padding-top: 5rem;
   }
 }

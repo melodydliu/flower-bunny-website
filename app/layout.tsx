@@ -1,19 +1,18 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Jost } from "next/font/google";
+import { Ibarra_Real_Nova, Inter } from "next/font/google";
 import "./globals.css";
 
-const cormorant = Cormorant_Garamond({
+const serif = Ibarra_Real_Nova({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
-  variable: "--font-cormorant",
+  variable: "--font-serif",
   display: "swap",
 });
 
-const jost = Jost({
+const sans = Inter({
   subsets: ["latin"],
-  weight: ["200", "300", "400", "500"],
-  variable: "--font-jost",
+  variable: "--font-sans",
   display: "swap",
 });
 
@@ -35,8 +34,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${jost.variable}`}>
-      <body>{children}</body>
+    <html lang="en" className={`${serif.variable} ${sans.variable}`}>
+      <body>
+        {children}
+      </body>
     </html>
   );
 }

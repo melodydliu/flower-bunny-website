@@ -1,56 +1,109 @@
 "use client";
 
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
+import { ArrowRight } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
+/**
+ * The site's one button style. Use `Button` for real buttons (form submit)
+ * and `ButtonLink` for in-page links that should look like buttons.
+ *
+ * Hover: ink fills the pill from the bottom up and the label turns cream.
+ */
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap font-sans text-xs tracking-[0.2em] uppercase transition-all duration-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold disabled:pointer-events-none disabled:opacity-50",
+  [
+    "group relative isolate inline-flex items-center justify-center gap-3 overflow-hidden",
+    "rounded-full font-sans text-cta uppercase whitespace-nowrap",
+    "transition-colors duration-500 ease-out-soft",
+    // The fill: sits behind the label and rises on hover/focus.
+    "before:absolute before:inset-0 before:-z-10 before:origin-bottom before:scale-y-0",
+    "before:rounded-[inherit] before:transition-transform before:duration-500 before:ease-out-soft",
+    "hover:before:scale-y-100 focus-visible:before:scale-y-100",
+    "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink focus-visible:ring-offset-4 focus-visible:ring-offset-canvas",
+    "disabled:pointer-events-none disabled:opacity-50",
+  ],
   {
     variants: {
       variant: {
-        default:
-          "bg-gold text-background hover:bg-gold-light px-8 py-4",
+        /** Hairline outline; fills with ink. Default for calls-to-action. */
         outline:
-          "border border-gold/40 text-gold hover:bg-gold/10 hover:border-gold px-8 py-4",
-        ghost:
-          "text-parchment hover:text-gold hover:bg-transparent",
-        link:
-          "text-gold underline-offset-4 hover:underline px-0 py-0",
+          "border border-ink/80 text-ink before:bg-ink hover:text-canvas focus-visible:text-canvas",
+        /** Solid ink; fills with bloom. For the primary action in a form. */
+        solid:
+          "bg-ink text-canvas before:bg-bloom",
+        /** Borderless text + arrow. Default for in-section calls-to-action. */
+        // overflow-visible: no fill to clip, and the arrow needs room to slide out.
+        text: "overflow-visible text-ink before:hidden",
+        /** For use over photography. */
+        "outline-light":
+          "border border-canvas/80 text-canvas before:bg-canvas hover:text-ink focus-visible:text-ink",
       },
       size: {
-        default: "h-12",
-        sm: "h-9 px-6 text-[10px]",
+        md: "h-12 px-8",
         lg: "h-14 px-10",
-        icon: "h-10 w-10",
+        /** No box: for the `text` variant. */
+        inline: "h-auto px-0 py-1",
       },
     },
     defaultVariants: {
-      variant: "default",
-      size: "default",
+      variant: "outline",
+      size: "md",
     },
   }
 );
 
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
-  asChild?: boolean;
+type ButtonVariantProps = VariantProps<typeof buttonVariants>;
+
+/** Arrow that slides forward on hover. Add it as the last child of a button. */
+export function ButtonArrow() {
+  return (
+    <ArrowRight
+      aria-hidden
+      strokeWidth={1.25}
+      className="size-3.5 transition-transform duration-500 ease-out-soft group-hover:translate-x-1.5 group-focus-visible:translate-x-1.5"
+    />
+  );
 }
 
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button";
-    return (
-      <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
-        ref={ref}
-        {...props}
-      />
-    );
-  }
+export interface ButtonProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+    ButtonVariantProps {}
+
+export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ className, variant, size, ...props }, ref) => (
+    <button
+      ref={ref}
+      className={cn(buttonVariants({ variant, size }), className)}
+      {...props}
+    />
+  )
 );
 Button.displayName = "Button";
 
-export { Button, buttonVariants };
+export interface ButtonLinkProps
+  extends React.AnchorHTMLAttributes<HTMLAnchorElement>,
+    ButtonVariantProps {
+  href: string;
+}
+
+/** Button-styled link. In-page anchors (#contact) scroll smoothly. */
+export function ButtonLink({ className, variant, size, href, onClick, ...props }: ButtonLinkProps) {
+  return (
+    <a
+      href={href}
+      onClick={(e) => {
+        onClick?.(e);
+        if (e.defaultPrevented || !href.startsWith("#")) return;
+        const target = document.querySelector(href);
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: "smooth" });
+      }}
+      className={cn(buttonVariants({ variant, size }), className)}
+      {...props}
+    />
+  );
+}
+
+export { buttonVariants };

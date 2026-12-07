@@ -1,256 +1,209 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
+import { useState } from "react";
+import Image from "next/image";
+import { Reveal } from "@/components/ui/reveal";
+import { Divider } from "@/components/ui/divider";
+import { Button, ButtonArrow } from "@/components/ui/button";
+import { ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
+import collaboratePhoto from "@/public/images/contact/collaborate.jpg";
 
-const budgetRanges = [
-  "£5k – £15k",
-  "£15k – £50k",
-  "£50k – £100k",
-  "£100k+",
-];
+const EMAIL = "melody@theflowerbunny.com";
+const PHONE = "(949) 427-0468";
 
-const projectTypes = [
-  "Brand Activation",
-  "Window Display",
-  "Fashion Show",
-  "Private Event",
-  "Other",
-];
+// Fields, labels, placeholders and options mirror her current (HoneyBook) form.
+const INVESTMENT = ["$5,000 - $8,000", "$8,000 - $10,000", "$10,000 - $15,000", "$15,000+", "Open"];
+const SOURCES = ["Google", "Facebook", "Instagram", "Zola", "Vendor Referral", "Client Referral", "Other", "Unknown"];
+
+type Status = "idle" | "sending" | "sent" | "error";
 
 export function Contact() {
-  const ref = useRef<HTMLElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const [status, setStatus] = useState<Status>("idle");
+  const [error, setError] = useState("");
 
-  const [form, setForm] = useState({
-    name: "",
-    company: "",
-    email: "",
-    projectType: "",
-    budget: "",
-    message: "",
-  });
-  const [submitted, setSubmitted] = useState(false);
-
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
-  ) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setSubmitted(true);
-  };
+    const form = e.currentTarget;
+    setStatus("sending");
+    setError("");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "Could not send");
+      form.reset();
+      setStatus("sent");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send");
+      setStatus("error");
+    }
+  }
 
   return (
-    <section id="contact" ref={ref} className="py-24 md:py-32 section-padding bg-surface">
-      <div className="max-w-5xl mx-auto">
-        <div className="grid lg:grid-cols-2 gap-16 lg:gap-24">
-          {/* Left: text */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={inView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.8 }}
-            className="lg:sticky lg:top-28 lg:self-start"
-          >
-            <span className="font-sans text-[10px] tracking-[0.35em] uppercase text-gold block mb-4">
-              Commission
-            </span>
-            <h2 className="font-serif text-display-lg text-parchment mb-8 leading-tight">
-              Begin a{" "}
-              <em className="italic text-gold">conversation.</em>
+    <section id="contact" className="bg-canvas px-gutter pb-section text-ink">
+      <div className="mx-auto max-w-screen-xl">
+        <Divider className="mb-16 md:mb-24" />
+
+        <div className="grid gap-16 md:grid-cols-12 md:gap-10">
+          {/* Invitation + contact details */}
+          <div className="md:col-span-6">
+            {/* Copy is verbatim from theflowerbunny.com. */}
+            <h2 className="font-serif text-display lg:whitespace-nowrap">
+              <Reveal inline className="lg:inline-block">Let&rsquo;s</Reveal>{" "}
+              <Reveal inline delay={0.12} className="italic lg:inline-block">
+                Collaborate
+              </Reveal>
             </h2>
-            <p className="font-sans font-light text-[15px] leading-[1.9] text-parchment-dim mb-8">
-              Every project begins with an enquiry. Tell us about your vision —
-              the grander or more specific, the better. We typically respond within
-              48 hours and schedule a call to explore the project in depth.
-            </p>
+            <Reveal delay={0.2}>
+              <p className="mt-6 font-serif text-title italic text-bloom md:mt-8">
+                I&rsquo;d love to hear what you&rsquo;re dreaming up!
+              </p>
+            </Reveal>
 
-            {/* Contact details */}
-            <div className="space-y-4">
-              {[
-                { label: "Studio", value: "London, UK" },
-                { label: "Email", value: "studio@flowerbunny.co" },
-                { label: "Instagram", value: "@flowerbunny" },
-              ].map((item) => (
-                <div key={item.label} className="flex items-start gap-4">
-                  <span className="font-sans text-[10px] tracking-[0.25em] uppercase text-gold/60 w-20 pt-0.5">
-                    {item.label}
-                  </span>
-                  <span className="font-sans text-[14px] text-parchment-dim">
-                    {item.value}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            {/* Ornamental divider */}
-            <div className="flex items-center gap-4 mt-12">
-              <div className="h-px flex-1 bg-gradient-to-r from-gold/30 to-transparent" />
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                <path d="M10 1L12 8L19 10L12 12L10 19L8 12L1 10L8 8L10 1Z" stroke="#C9A96E" strokeWidth="0.75" fill="rgba(201,169,110,0.1)" />
-              </svg>
-            </div>
-          </motion.div>
-
-          {/* Right: form */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            animate={inView ? { opacity: 1, x: 0 } : {}}
-            transition={{ delay: 0.2, duration: 0.8 }}
-          >
-            {submitted ? (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="h-full flex flex-col justify-center py-16 text-center"
-              >
-                <div className="flex justify-center mb-8">
-                  <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-                    <circle cx="24" cy="24" r="23" stroke="#C9A96E" strokeWidth="0.75" />
-                    <path d="M14 24L21 31L34 17" stroke="#C9A96E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </div>
-                <h3 className="font-serif text-3xl text-parchment mb-4">
-                  Received with gratitude.
-                </h3>
-                <p className="font-sans font-light text-[14px] text-parchment-dim leading-relaxed max-w-sm mx-auto">
-                  We'll review your enquiry and be in touch within 48 hours.
-                  We look forward to creating something extraordinary together.
-                </p>
-              </motion.div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    label="Your Name"
-                    name="name"
-                    value={form.name}
-                    onChange={handleChange}
-                    required
-                  />
-                  <FormField
-                    label="Company / Brand"
-                    name="company"
-                    value={form.company}
-                    onChange={handleChange}
-                  />
-                </div>
-                <FormField
-                  label="Email Address"
-                  name="email"
-                  type="email"
-                  value={form.email}
-                  onChange={handleChange}
-                  required
+            {/* Arched photo, echoing the services windows */}
+            <Reveal delay={0.25} className="mt-12 hidden md:block">
+              <div className="relative isolate max-w-xs">
+                <div
+                  aria-hidden
+                  className="absolute inset-0 -z-10 translate-x-3 -translate-y-3 rounded-t-full border border-ink/30"
                 />
-
-                {/* Project type */}
-                <div>
-                  <label className="font-sans text-[10px] tracking-[0.25em] uppercase text-gold/70 block mb-3">
-                    Project Type
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {projectTypes.map((type) => (
-                      <button
-                        key={type}
-                        type="button"
-                        onClick={() => setForm((p) => ({ ...p, projectType: type }))}
-                        className={`font-sans text-[10px] tracking-[0.15em] uppercase px-4 py-2 transition-all duration-300 ${
-                          form.projectType === type
-                            ? "bg-gold text-background"
-                            : "border border-gold/20 text-parchment-dim hover:border-gold/40"
-                        }`}
-                      >
-                        {type}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Budget */}
-                <div>
-                  <label className="font-sans text-[10px] tracking-[0.25em] uppercase text-gold/70 block mb-3">
-                    Approximate Budget
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {budgetRanges.map((range) => (
-                      <button
-                        key={range}
-                        type="button"
-                        onClick={() => setForm((p) => ({ ...p, budget: range }))}
-                        className={`font-sans text-[10px] tracking-[0.15em] uppercase px-4 py-2 transition-all duration-300 ${
-                          form.budget === range
-                            ? "bg-gold text-background"
-                            : "border border-gold/20 text-parchment-dim hover:border-gold/40"
-                        }`}
-                      >
-                        {range}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Message */}
-                <div>
-                  <label className="font-sans text-[10px] tracking-[0.25em] uppercase text-gold/70 block mb-3">
-                    Tell Us About Your Vision
-                  </label>
-                  <textarea
-                    name="message"
-                    value={form.message}
-                    onChange={handleChange}
-                    rows={5}
-                    className="w-full bg-surface-high border border-gold/15 text-parchment font-sans text-sm font-light leading-relaxed p-4 focus:outline-none focus:border-gold/40 transition-colors duration-300 resize-none placeholder:text-parchment-muted/40"
-                    placeholder="Describe your event, space, vision, and any constraints we should know about…"
-                    required
+                <div className="relative aspect-[2/3] overflow-hidden rounded-t-full bg-canvas-deep">
+                  <Image
+                    src={collaboratePhoto}
+                    alt="Tropical arrangement of red anthurium, orange blooms and palm fronds"
+                    fill
+                    placeholder="blur"
+                    sizes="320px"
+                    className="object-cover"
                   />
                 </div>
+              </div>
+            </Reveal>
 
-                <button
-                  type="submit"
-                  className="w-full bg-gold text-background font-sans text-[11px] tracking-[0.3em] uppercase h-14 hover:bg-gold-light transition-colors duration-300 mt-2"
-                >
-                  Submit Enquiry
-                </button>
-              </form>
-            )}
-          </motion.div>
+            <Reveal delay={0.3} className="mt-12">
+              <h3 className="font-sans text-eyebrow uppercase text-ink-soft">Contact Information</h3>
+              <dl className="mt-5 space-y-2 font-sans text-body-lg">
+                <div>
+                  <dt className="inline">Email: </dt>
+                  <dd className="inline">
+                    <a href={`mailto:${EMAIL}`} className="underline decoration-ink/25 underline-offset-4 transition-colors hover:decoration-bloom">
+                      {EMAIL}
+                    </a>
+                  </dd>
+                </div>
+                <div>
+                  <dt className="inline">Phone: </dt>
+                  <dd className="inline">
+                    <a href="tel:+19494270468" className="underline decoration-ink/25 underline-offset-4 transition-colors hover:decoration-bloom">
+                      {PHONE}
+                    </a>
+                  </dd>
+                </div>
+              </dl>
+              <p className="mt-6 font-sans text-body-lg text-ink/85">
+                Servicing Hawaii, Southern California &amp; Worldwide
+              </p>
+              <p className="mt-1 font-serif text-title italic">Open for travel!</p>
+            </Reveal>
+          </div>
+
+          {/* Form */}
+          <Reveal delay={0.15} className="md:col-span-6 md:col-start-7 md:pt-4">
+            <form onSubmit={onSubmit} className="space-y-8" noValidate={false}>
+              <div className="grid gap-8 sm:grid-cols-2">
+                <Field label="Full Name" name="name" placeholder="First & Last Name" autoComplete="name" required />
+                <Field label="Email" name="email" type="email" placeholder="flowers@gmail.com" autoComplete="email" required />
+                <Field label="Phone Number" name="phone" type="tel" placeholder="888-888-8888" autoComplete="tel" required />
+                <Field label="Event Date" name="date" type="date" />
+                <Field label="Event Destination" name="destination" placeholder="Venue Name & Location" />
+                <Field label="Estimated Investment" name="investment" options={INVESTMENT} />
+                <Field label="Pinterest Link" name="pinterest" type="text" placeholder="www.pinterest.com/yourvisionboard" />
+                <Field label="How Did You Find Us?" name="source" options={SOURCES} />
+              </div>
+              <Field
+                label="Message"
+                name="message"
+                textarea
+                placeholder="Include other helpful details on floral style preferences, color palette, theme, etc."
+              />
+
+              {/* Honeypot (hidden from people, tempting to bots) */}
+              <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                <label>
+                  Website <input name="website" tabIndex={-1} autoComplete="off" />
+                </label>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-6 pt-2">
+                <Button type="submit" disabled={status === "sending"}>
+                  {status === "sending" ? "Sending" : "Send"}
+                  <ButtonArrow />
+                </Button>
+                <p role="status" aria-live="polite" className="font-sans text-body text-ink-soft">
+                  {status === "sent" && "Sent. Thank you!"}
+                  {status === "error" && (
+                    <>
+                      {error} Please email{" "}
+                      <a href={`mailto:${EMAIL}`} className="underline underline-offset-4">{EMAIL}</a>.
+                    </>
+                  )}
+                </p>
+              </div>
+            </form>
+          </Reveal>
         </div>
       </div>
     </section>
   );
 }
 
-function FormField({
-  label,
-  name,
-  type = "text",
-  value,
-  onChange,
-  required,
-}: {
+type FieldProps = {
   label: string;
   name: string;
   type?: string;
-  value: string;
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  placeholder?: string;
+  autoComplete?: string;
   required?: boolean;
-}) {
+  textarea?: boolean;
+  /** Renders a dropdown with these options. */
+  options?: string[];
+};
+
+const inputClass =
+  "peer w-full border-0 border-b border-ink/25 bg-transparent px-0 py-3 font-sans text-body-lg text-ink transition-colors duration-500 ease-out-soft focus:border-ink focus:outline-none focus:ring-0 placeholder:text-ink-faint";
+
+function Field({ label, name, type = "text", placeholder, autoComplete, required, textarea, options }: FieldProps) {
+  const id = `contact-${name}`;
   return (
-    <div>
-      <label className="font-sans text-[10px] tracking-[0.25em] uppercase text-gold/70 block mb-2">
+    <div className="flex flex-col">
+      <label htmlFor={id} className="font-sans text-eyebrow uppercase text-ink-soft">
         {label}
+        {required && <span aria-hidden className="text-bloom"> *</span>}
       </label>
-      <input
-        type={type}
-        name={name}
-        value={value}
-        onChange={onChange}
-        required={required}
-        className="w-full bg-surface-high border border-gold/15 text-parchment font-sans text-sm font-light h-12 px-4 focus:outline-none focus:border-gold/40 transition-colors duration-300 placeholder:text-parchment-muted/30"
-      />
+      {textarea ? (
+        <textarea id={id} name={name} required={required} rows={5} placeholder={placeholder} className={cn(inputClass, "resize-none")} />
+      ) : options ? (
+        <div className="relative">
+          <select
+            id={id}
+            name={name}
+            required={required}
+            defaultValue=""
+            className={cn(inputClass, "cursor-pointer appearance-none pr-8 invalid:text-ink-faint")}
+          >
+            <option value="" disabled>Select an option</option>
+            {options.map((o) => (
+              <option key={o} value={o} className="text-ink">{o}</option>
+            ))}
+          </select>
+          <ChevronDown aria-hidden strokeWidth={1.25} className="pointer-events-none absolute right-0 top-1/2 size-4 -translate-y-1/2 text-ink-soft" />
+        </div>
+      ) : (
+        <input id={id} name={name} type={type} placeholder={placeholder} autoComplete={autoComplete} required={required} className={inputClass} />
+      )}
     </div>
   );
 }

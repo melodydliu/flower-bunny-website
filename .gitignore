@@ -21,3 +21,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Raw downloads from the old Framer site (source archive, not served)
+public/images/current-site/
