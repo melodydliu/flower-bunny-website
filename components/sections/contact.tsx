@@ -1,47 +1,19 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
+import Script from "next/script";
 import { Reveal } from "@/components/ui/reveal";
 import { Divider } from "@/components/ui/divider";
-import { Button, ButtonArrow } from "@/components/ui/button";
-import { ChevronDown } from "lucide-react";
-import { cn } from "@/lib/utils";
 import collaboratePhoto from "@/public/images/contact/collaborate.jpg";
 
 const EMAIL = "melody@theflowerbunny.com";
 const PHONE = "(949) 427-0468";
 
-// Fields, labels, placeholders and options mirror her current (HoneyBook) form.
-const INVESTMENT = ["$5,000 - $8,000", "$8,000 - $10,000", "$10,000 - $15,000", "$15,000+", "Open"];
-const SOURCES = ["Google", "Facebook", "Instagram", "Zola", "Vendor Referral", "Client Referral", "Other", "Unknown"];
-
-type Status = "idle" | "sending" | "sent" | "error";
+// Her HoneyBook contact form (the same embed her previous site used).
+const HB_PID = "66caae8641dc5d002c690018";
+const HB_FORM = `hb-p-${HB_PID}-5`;
 
 export function Contact() {
-  const [status, setStatus] = useState<Status>("idle");
-  const [error, setError] = useState("");
-
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    setStatus("sending");
-    setError("");
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(Object.fromEntries(new FormData(form))),
-      });
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "Could not send");
-      form.reset();
-      setStatus("sent");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not send");
-      setStatus("error");
-    }
-  }
-
   return (
     <section id="contact" className="bg-canvas px-gutter pb-section text-ink">
       <div className="mx-auto max-w-screen-xl">
@@ -110,100 +82,22 @@ export function Contact() {
             </Reveal>
           </div>
 
-          {/* Form */}
+          {/* Form: HoneyBook renders it into this element */}
           <Reveal delay={0.15} className="md:col-span-6 md:col-start-7 md:pt-4">
-            <form onSubmit={onSubmit} className="space-y-8" noValidate={false}>
-              <div className="grid gap-8 sm:grid-cols-2">
-                <Field label="Full Name" name="name" placeholder="First & Last Name" autoComplete="name" required />
-                <Field label="Email" name="email" type="email" placeholder="flowers@gmail.com" autoComplete="email" required />
-                <Field label="Phone Number" name="phone" type="tel" placeholder="888-888-8888" autoComplete="tel" required />
-                <Field label="Event Date" name="date" type="date" />
-                <Field label="Event Destination" name="destination" placeholder="Venue Name & Location" />
-                <Field label="Estimated Investment" name="investment" options={INVESTMENT} />
-                <Field label="Pinterest Link" name="pinterest" type="text" placeholder="www.pinterest.com/yourvisionboard" />
-                <Field label="How Did You Find Us?" name="source" options={SOURCES} />
-              </div>
-              <Field
-                label="Message"
-                name="message"
-                textarea
-                placeholder="Include other helpful details on floral style preferences, color palette, theme, etc."
-              />
-
-              {/* Honeypot (hidden from people, tempting to bots) */}
-              <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-                <label>
-                  Website <input name="website" tabIndex={-1} autoComplete="off" />
-                </label>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-6 pt-2">
-                <Button type="submit" size="lg" disabled={status === "sending"} className="w-full md:w-auto">
-                  {status === "sending" ? "Sending" : "Send"}
-                  <ButtonArrow />
-                </Button>
-                <p role="status" aria-live="polite" className="font-sans text-body text-ink-soft">
-                  {status === "sent" && "Sent. Thank you!"}
-                  {status === "error" && (
-                    <>
-                      {error} Please email{" "}
-                      <a href={`mailto:${EMAIL}`} className="underline underline-offset-4">{EMAIL}</a>.
-                    </>
-                  )}
-                </p>
-              </div>
-            </form>
+            <div className={HB_FORM} style={{ width: "100%" }} />
+            <img
+              height={1}
+              width={1}
+              style={{ display: "none" }}
+              alt=""
+              src={`https://www.honeybook.com/p.png?pid=${HB_PID}`}
+            />
           </Reveal>
         </div>
       </div>
+      <Script id="honeybook" strategy="afterInteractive">
+        {`(function(h,b,s,n,i,p,e,t){h._HB_=h._HB_||{};h._HB_.pid=i;t=b.createElement(s);t.type="text/javascript";t.async=!0;t.src=n;e=b.getElementsByTagName(s)[0];e.parentNode.insertBefore(t,e);})(window,document,"script","https://widget.honeybook.com/assets_users_production/websiteplacements/placement-controller.min.js","${HB_PID}");`}
+      </Script>
     </section>
-  );
-}
-
-type FieldProps = {
-  label: string;
-  name: string;
-  type?: string;
-  placeholder?: string;
-  autoComplete?: string;
-  required?: boolean;
-  textarea?: boolean;
-  /** Renders a dropdown with these options. */
-  options?: string[];
-};
-
-const inputClass =
-  "peer w-full border-0 border-b border-ink/25 bg-transparent px-0 py-3 font-sans text-body-lg text-ink transition-colors duration-500 ease-out-soft focus:border-ink focus:outline-none focus:ring-0 placeholder:text-ink-faint";
-
-function Field({ label, name, type = "text", placeholder, autoComplete, required, textarea, options }: FieldProps) {
-  const id = `contact-${name}`;
-  return (
-    <div className="flex flex-col">
-      <label htmlFor={id} className="font-sans text-eyebrow uppercase text-ink-soft">
-        {label}
-        {required && <span aria-hidden className="text-bloom"> *</span>}
-      </label>
-      {textarea ? (
-        <textarea id={id} name={name} required={required} rows={5} placeholder={placeholder} className={cn(inputClass, "resize-none")} />
-      ) : options ? (
-        <div className="relative">
-          <select
-            id={id}
-            name={name}
-            required={required}
-            defaultValue=""
-            className={cn(inputClass, "cursor-pointer appearance-none pr-8 invalid:text-ink-faint")}
-          >
-            <option value="" disabled>Select an option</option>
-            {options.map((o) => (
-              <option key={o} value={o} className="text-ink">{o}</option>
-            ))}
-          </select>
-          <ChevronDown aria-hidden strokeWidth={1.25} className="pointer-events-none absolute right-0 top-1/2 size-4 -translate-y-1/2 text-ink-soft" />
-        </div>
-      ) : (
-        <input id={id} name={name} type={type} placeholder={placeholder} autoComplete={autoComplete} required={required} className={inputClass} />
-      )}
-    </div>
   );
 }
