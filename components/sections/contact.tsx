@@ -51,9 +51,9 @@ export function Contact() {
           {/* Invitation + contact details */}
           <div className="md:col-span-6">
             {/* Copy is verbatim from theflowerbunny.com. */}
-            <h2 className="font-serif text-display lg:whitespace-nowrap">
-              <Reveal inline className="lg:inline-block">Let&rsquo;s</Reveal>{" "}
-              <Reveal inline delay={0.12} className="italic lg:inline-block">
+            <h2 className="whitespace-nowrap font-serif text-headline md:text-display">
+              <Reveal inline className="inline-block">Let&rsquo;s</Reveal>{" "}
+              <Reveal inline delay={0.12} className="inline-block italic">
                 Collaborate
               </Reveal>
             </h2>
@@ -85,7 +85,7 @@ export function Contact() {
 
             <Reveal delay={0.3} className="mt-12">
               <h3 className="font-sans text-eyebrow uppercase text-ink-soft">Contact Information</h3>
-              <dl className="mt-5 space-y-2 font-sans text-body-lg">
+              <dl className="mt-5 space-y-2 font-sans text-body text-ink-soft md:text-body-lg md:text-ink">
                 <div>
                   <dt className="inline">Email: </dt>
                   <dd className="inline">
@@ -103,7 +103,7 @@ export function Contact() {
                   </dd>
                 </div>
               </dl>
-              <p className="mt-6 font-sans text-body-lg text-ink/85">
+              <p className="mt-6 font-sans text-body text-ink-soft md:text-body-lg md:text-ink/85">
                 Servicing Hawaii, Southern California &amp; Worldwide
               </p>
               <p className="mt-1 font-serif text-title italic">Open for travel!</p>
@@ -138,7 +138,7 @@ export function Contact() {
               </div>
 
               <div className="flex flex-wrap items-center gap-6 pt-2">
-                <Button type="submit" disabled={status === "sending"}>
+                <Button type="submit" size="lg" disabled={status === "sending"} className="w-full md:w-auto">
                   {status === "sending" ? "Sending" : "Send"}
                   <ButtonArrow />
                 </Button>

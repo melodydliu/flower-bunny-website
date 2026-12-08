@@ -40,9 +40,9 @@ export function About() {
 
           {/* Letter */}
           <div className="md:col-span-6 md:col-start-7 lg:pl-4">
-            <h2 className="font-serif text-display lg:whitespace-nowrap">
-              <Reveal inline className="lg:inline-block">Meet the</Reveal>{" "}
-              <Reveal inline delay={0.12} className="italic lg:inline-block">
+            <h2 className="whitespace-nowrap font-serif text-headline md:text-display">
+              <Reveal inline className="inline-block">Meet the</Reveal>{" "}
+              <Reveal inline delay={0.12} className="inline-block italic">
                 designer
               </Reveal>
             </h2>
@@ -56,7 +56,7 @@ export function About() {
             <div className="mt-8 max-w-prose space-y-5 md:mt-10">
               {paragraphs.map((p, i) => (
                 <Reveal key={i} delay={0.1 * i}>
-                  <p className="font-sans text-body-lg text-ink/85">{p}</p>
+                  <p className="font-sans text-body text-ink-soft md:text-body-lg md:text-ink/85">{p}</p>
                 </Reveal>
               ))}
             </div>

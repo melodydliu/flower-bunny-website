@@ -8,17 +8,17 @@ import { Divider } from "@/components/ui/divider";
 export function Intro() {
   return (
     <section id="intro" className="bg-canvas px-gutter pb-12 pt-section text-ink md:pb-16">
-      <div className="mx-auto max-w-content text-center">
+      <div className="mx-auto max-w-content md:text-center">
         <Divider className="mb-10 md:mb-12" />
-        <h2 className="font-serif text-display text-balance">
+        <h2 className="whitespace-nowrap font-serif text-headline md:text-display">
           <Reveal inline>Floral design studio for</Reveal>
           <Reveal inline delay={0.12} className="italic">
             <span className="text-bloom">creative</span> events &amp; brands
           </Reveal>
         </h2>
 
-        <Reveal delay={0.25} className="mx-auto mt-8 max-w-prose md:mt-10">
-          <p className="font-sans text-body-lg text-ink/85">
+        <Reveal delay={0.25} className="mt-8 max-w-prose md:mx-auto md:mt-10">
+          <p className="font-sans text-body text-ink-soft md:text-body-lg md:text-ink/85">
             At Flower Bunny, we create bold, playful, and unexpected designs &amp;{" "}
             <FloralExperiences /> that blend imagination with luxury
             craftsmanship. We love collaborating with individuals &amp; brands who
@@ -28,7 +28,7 @@ export function Intro() {
         </Reveal>
 
         <Reveal delay={0.4} className="mt-10 md:mt-12">
-          <ButtonLink href="#contact" variant="text" size="inline">
+          <ButtonLink href="#contact" size="lg" className="w-full md:w-auto">
             Get In Touch
             <ButtonArrow />
           </ButtonLink>

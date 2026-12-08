@@ -9,12 +9,13 @@ import { cn } from "@/lib/utils";
  * The site's one button style. Use `Button` for real buttons (form submit)
  * and `ButtonLink` for in-page links that should look like buttons.
  *
- * Hover: ink fills the pill from the bottom up and the label turns cream.
+ * Default: solid ink with a cream label. Hover: orange fills the box from the
+ * bottom up and the label turns ink.
  */
 const buttonVariants = cva(
   [
     "group relative isolate inline-flex items-center justify-center gap-3 overflow-hidden",
-    "rounded-full font-sans text-cta uppercase whitespace-nowrap",
+    "rounded-none font-sans text-cta uppercase whitespace-nowrap",
     "transition-colors duration-500 ease-out-soft",
     // The fill: sits behind the label and rises on hover/focus.
     "before:absolute before:inset-0 before:-z-10 before:origin-bottom before:scale-y-0",
@@ -26,9 +27,9 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        /** Hairline outline; fills with ink. Default for calls-to-action. */
+        /** Solid ink with cream label; orange rises in on hover with an ink label. Default for calls-to-action. */
         outline:
-          "border border-ink/80 text-ink before:bg-ink hover:text-canvas focus-visible:text-canvas",
+          "border border-ink bg-ink text-canvas before:bg-bloom hover:border-bloom hover:text-ink focus-visible:border-bloom focus-visible:text-ink",
         /** Solid ink; fills with bloom. For the primary action in a form. */
         solid:
           "bg-ink text-canvas before:bg-bloom",

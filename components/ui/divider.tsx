@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { duration, ease } from "@/lib/motion";
 
@@ -11,6 +12,8 @@ import { duration, ease } from "@/lib/motion";
 const PETAL_ANGLES = [0, 72, 144, 216, 288];
 const LEAF = "M25 10 C 21 6.6, 15 6.6, 9 10 C 15 13.4, 21 13.4, 25 10 Z";
 const VEIN = "M24 10 L 11 10";
+// One petal as a path (Safari won't draw an animated <ellipse> outline).
+const PETAL = "M32 3 A 2 3.4 0 1 1 32 9.8 A 2 3.4 0 1 1 32 3 Z";
 
 /**
  * Section divider: two long hairlines that fade out at their outer ends,
@@ -19,25 +22,26 @@ const VEIN = "M24 10 L 11 10";
  */
 export function Divider({ className }: { className?: string }) {
   const reduceMotion = useReducedMotion();
-  const inView = { once: true, margin: "-60px" } as const;
+  // One trigger on the container: watching the tiny SVG parts individually
+  // never fires on iOS Safari, which left the emblem invisible on phones.
+  const ref = useRef<HTMLDivElement>(null);
+  const shown = useInView(ref, { once: true, margin: "-40px" }) || !!reduceMotion;
 
   const draw = (delay: number) => ({
     initial: { pathLength: reduceMotion ? 1 : 0, opacity: reduceMotion ? 1 : 0 },
-    whileInView: { pathLength: 1, opacity: 1 },
-    viewport: inView,
+    animate: shown ? { pathLength: 1, opacity: 1 } : undefined,
     transition: { delay, duration: 0.9, ease: ease.out },
   });
 
   const line = (origin: "left" | "right") => ({
     initial: { scaleX: reduceMotion ? 1 : 0 },
-    whileInView: { scaleX: 1 },
-    viewport: inView,
+    animate: shown ? { scaleX: 1 } : undefined,
     transition: { delay: 0.6, duration: duration.slow * 1.2, ease: ease.out },
     style: { transformOrigin: origin },
   });
 
   return (
-    <div aria-hidden className={cn("flex items-center justify-center gap-5 md:gap-6", className)}>
+    <div ref={ref} aria-hidden className={cn("flex items-center justify-center gap-5 md:gap-6", className)}>
       <motion.span
         {...line("right")}
         className="h-px w-24 bg-gradient-to-l from-ink-faint to-transparent md:w-56"
@@ -61,12 +65,9 @@ export function Divider({ className }: { className?: string }) {
 
         {/* Flower */}
         {PETAL_ANGLES.map((angle, i) => (
-          <motion.ellipse
+          <motion.path
             key={angle}
-            cx="32"
-            cy="6.4"
-            rx="2"
-            ry="3.4"
+            d={PETAL}
             transform={`rotate(${angle} 32 10)`}
             {...draw(i * 0.08)}
           />
@@ -78,8 +79,7 @@ export function Divider({ className }: { className?: string }) {
           fill="currentColor"
           stroke="none"
           initial={reduceMotion ? {} : { scale: 0, opacity: 0 }}
-          whileInView={{ scale: 1, opacity: 1 }}
-          viewport={inView}
+          animate={shown ? { scale: 1, opacity: 1 } : undefined}
           transition={{ delay: 0.35, duration: 0.6, ease: ease.out }}
           style={{ transformBox: "fill-box", transformOrigin: "center" }}
         />

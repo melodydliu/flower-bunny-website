@@ -69,6 +69,7 @@ const config: Config = {
         logo: typeToken("logo"),
         eyebrow: typeToken("eyebrow"),
         display: typeToken("display"),
+        headline: typeToken("headline"),
         title: typeToken("title"),
         quote: typeToken("quote"),
         "body-lg": typeToken("body-lg"),

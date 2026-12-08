@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { duration, ease } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
 type RevealProps = {
   children: React.ReactNode;
@@ -26,7 +27,7 @@ export function Reveal({ children, className, delay = 0, inline = false }: Revea
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ delay, duration: duration.slow, ease: ease.out }}
-      className={inline ? `block ${className ?? ""}` : className}
+      className={inline ? cn("block", className) : className}
     >
       {children}
     </Component>

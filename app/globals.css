@@ -23,10 +23,17 @@
     --text-eyebrow--ls: 0.28em;
     --text-eyebrow--fw: 500;
 
-    --text-display: clamp(2.5rem, 8vw, 5.5rem);
+    --text-display: clamp(2.25rem, 8vw, 5.5rem);
     --text-display--lh: 1;
     --text-display--ls: -0.02em;
     --text-display--fw: 400;
+
+    /* Phone size for headings that must stay on set lines: scales with the
+       screen so the longest line always fits. Use with md:text-display. */
+    --text-headline: min(9vw, 5.5rem);
+    --text-headline--lh: 1;
+    --text-headline--ls: -0.02em;
+    --text-headline--fw: 400;
 
     --text-title: clamp(1.5rem, 4.5vw, 1.875rem);
     --text-title--lh: 1.15;

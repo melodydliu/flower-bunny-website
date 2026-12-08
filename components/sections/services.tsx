@@ -56,7 +56,7 @@ export function Services() {
     <section id="services" className="bg-canvas px-gutter pb-section text-ink">
       <div className="mx-auto max-w-screen-xl">
         <Divider className="mb-10 md:mb-12" />
-        <h2 className="text-center font-serif text-display">
+        <h2 className="font-serif text-display md:text-center">
           <Reveal inline>
             Creative <em className="italic">services</em>
           </Reveal>
@@ -68,8 +68,8 @@ export function Services() {
           ))}
         </ul>
 
-        <Reveal className="mt-16 flex justify-center md:mt-20">
-          <ButtonLink href="#contact" size="lg">
+        <Reveal className="mt-16 flex md:mt-20 md:justify-center">
+          <ButtonLink href="#contact" size="lg" className="w-full md:w-auto">
             Get In Touch
             <ButtonArrow />
           </ButtonLink>
@@ -169,14 +169,14 @@ function ServiceArch({ service, index }: { service: Service; index: number }) {
       </motion.div>
       </div>
 
-      <motion.div variants={caption} custom={delay} className="mt-8 text-center">
+      <motion.div variants={caption} custom={delay} className="mt-8 md:text-center">
         <h3 className="font-serif text-title">
           <span className="relative inline-block">
             {service.title}
             <Squiggle trigger="hover" />
           </span>
         </h3>
-        <p className="mx-auto mt-4 max-w-xs font-sans text-body text-ink-soft">
+        <p className="mt-4 max-w-xs font-sans text-body text-ink-soft md:mx-auto">
           {service.description}
         </p>
       </motion.div>

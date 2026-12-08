@@ -14,6 +14,7 @@ const twMerge = extendTailwindMerge({
             "logo",
             "eyebrow",
             "display",
+            "headline",
             "title",
             "quote",
             "body-lg",

@@ -77,7 +77,7 @@ export function Projects() {
     <section id="work" className="bg-canvas px-gutter pb-section text-ink">
       <div className="mx-auto max-w-screen-xl">
         <Divider className="mb-10 md:mb-12" />
-        <h2 className="text-center font-serif text-display text-balance">
+        <h2 className="font-serif text-display text-balance md:text-center">
           <Reveal inline>A peek at some</Reveal>
           <Reveal inline delay={0.12} className="italic">
             recent projects
@@ -186,12 +186,12 @@ function ProjectSpread({ project, flip }: { project: Project; flip: boolean }) {
       <Reveal
         delay={0.3}
         className={cn(
-          "pt-8 text-center md:col-span-4 md:pt-0 md:text-left",
+          "pt-8 md:col-span-4 md:pt-0",
           flip ? "md:order-1 md:col-start-1" : "md:col-start-9"
         )}
       >
         <h3 className="font-serif text-title">{project.title}</h3>
-        <p className="mx-auto mt-4 max-w-prose font-sans text-body-lg text-ink/85 md:mx-0">
+        <p className="mt-4 max-w-prose font-sans text-body text-ink-soft md:text-body-lg md:text-ink/85">
           {project.description}
         </p>
       </Reveal>
