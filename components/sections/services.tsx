@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image, { type StaticImageData } from "next/image";
 import {
   motion,
@@ -80,22 +80,17 @@ export function Services() {
 }
 
 /*
- * The arch: a clip-path inset with a huge top radius. CSS scales oversized
- * radii down to fit, so the top is always a perfect semicircle whatever the
- * width. Animating the side insets makes the window "open".
+ * The arch is a plain rounded-top mask (no animated clip-path: animating a
+ * clip-path over a moving photo repaints every frame and glitches on phones).
+ * The window fades and rises in instead; it only uses opacity and transform.
  */
-const ARCH = "round 9999px 9999px 0 0";
-
 const frame: Variants = {
-  closed: { clipPath: `inset(0% 42% 0% 42% ${ARCH})` },
+  closed: { opacity: 0, y: 24 },
   open: (delay: number) => ({
-    clipPath: `inset(0% 2% 0% 2% ${ARCH})`,
-    transition: { delay, duration: 1.4, ease: ease.out },
+    opacity: 1,
+    y: 0,
+    transition: { delay, duration: duration.slow, ease: ease.out },
   }),
-  hover: {
-    clipPath: `inset(0% 0% 0% 0% ${ARCH})`,
-    transition: { duration: duration.base, ease: ease.out },
-  },
 };
 
 const outline: Variants = {
@@ -125,13 +120,23 @@ function ServiceArch({ service, index }: { service: Service; index: number }) {
 
   const delay = index * stagger.item * 1.5;
 
+  // Parallax only where there is a mouse and room for it; on phones the
+  // scroll-linked transform stutters during momentum scrolling.
+  const [parallax, setParallax] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px) and (hover: hover)");
+    const update = () => setParallax(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
   return (
     <motion.li
       ref={ref}
       custom={delay}
       initial={reduceMotion ? "open" : "closed"}
       whileInView="open"
-      whileHover={reduceMotion ? undefined : "hover"}
       viewport={{ once: true, margin: "-80px" }}
       className="group mx-auto w-full max-w-md md:max-w-none"
     >
@@ -141,15 +146,15 @@ function ServiceArch({ service, index }: { service: Service; index: number }) {
         aria-hidden
         variants={outline}
         custom={delay}
-        className="absolute inset-x-[2%] inset-y-0 -z-10 translate-x-2 -translate-y-2 rounded-t-full border border-ink/30 transition-transform duration-700 ease-out-soft group-hover:translate-x-4 group-hover:-translate-y-4 md:translate-x-3 md:-translate-y-3 md:group-hover:translate-x-5 md:group-hover:-translate-y-5"
+        className="absolute inset-0 -z-10 translate-x-2 -translate-y-2 rounded-t-full border border-ink/30 transition-transform duration-700 ease-out-soft group-hover:translate-x-4 group-hover:-translate-y-4 md:translate-x-3 md:-translate-y-3 md:group-hover:translate-x-5 md:group-hover:-translate-y-5"
       />
       <motion.div
         variants={frame}
         custom={delay}
-        className="relative aspect-[2/3] overflow-hidden bg-canvas-deep"
+        className="relative isolate aspect-[2/3] transform-gpu overflow-hidden rounded-t-full bg-canvas-deep"
       >
         <motion.div
-          style={reduceMotion ? undefined : { y: imageY }}
+          style={parallax && !reduceMotion ? { y: imageY } : undefined}
           className="absolute -inset-y-[10%] inset-x-0 will-change-transform"
         >
           <Image
@@ -158,7 +163,7 @@ function ServiceArch({ service, index }: { service: Service; index: number }) {
             fill
             placeholder="blur"
             sizes="(min-width: 768px) 33vw, 90vw"
-            className="object-cover"
+            className="object-cover transition-transform duration-700 ease-out-soft md:group-hover:scale-[1.04]"
           />
         </motion.div>
       </motion.div>

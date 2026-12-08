@@ -70,7 +70,7 @@ export function Contact() {
                   aria-hidden
                   className="absolute inset-0 -z-10 translate-x-3 -translate-y-3 rounded-t-full border border-ink/30"
                 />
-                <div className="relative aspect-[2/3] overflow-hidden rounded-t-full bg-canvas-deep">
+                <div className="relative isolate aspect-[2/3] transform-gpu overflow-hidden rounded-t-full bg-canvas-deep">
                   <Image
                     src={collaboratePhoto}
                     alt="Tropical arrangement of red anthurium, orange blooms and palm fronds"
